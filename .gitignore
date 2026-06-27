@@ -1,0 +1,6 @@
+# Zig build output
+.zig-cache/
+zig-out/
+
+# macOS
+.DS_Store

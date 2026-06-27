@@ -1,0 +1,39 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build:
+    name: build (zig ${{ matrix.zig }})
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        zig: ["0.16.0"]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Zig ${{ matrix.zig }}
+        uses: mlugg/setup-zig@v2
+        with:
+          version: ${{ matrix.zig }}
+
+      - name: Check formatting
+        run: zig fmt --check *.zig engine/*.zig
+
+      - name: Build (default 128x128)
+        run: zig build
+
+      - name: Build (96x96 MCU profile)
+        run: zig build -Dres=96
+
+      - name: Upload kernel artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: kernel-elf
+          path: zig-out/bin/kernel.elf
+          if-no-files-found: error
